@@ -335,6 +335,15 @@ export const CONFIG = {
     chimeTime: 0.28, // 長さ (秒)
   },
 
+  // ---- BGM（Web Audio で合成。通常時とスピードアップ時で別の曲）----
+  bgm: {
+    volume: 0.12, // BGM 全体の音量
+    normalBpm: 128, // 通常時の曲のテンポ
+    boostBpm: 168, // スピードアップ時の曲のテンポ
+    fadeTime: 0.08, // 曲を切り替えるときに前の曲が消える速さ (秒、時定数)
+    lookAhead: 0.15, // 何秒先まで音を予約しておくか
+  },
+
   // ---- 照明 ----
   light: {
     shadowMapSize: 1024,

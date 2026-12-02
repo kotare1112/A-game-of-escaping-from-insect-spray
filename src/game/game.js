@@ -374,6 +374,7 @@ export class Game {
         this.humans.humans.map((h) => Math.hypot(h.position.x - roach.position.x, h.position.z - roach.position.z)),
       );
       this.room.update(roach.position.z);
+      this.audio.updateBgm(playing ? (roach.boostT > 0 ? 'boost' : 'normal') : null);
 
       if (playing) {
         this.distance = Math.max(this.distance, -roach.position.z);

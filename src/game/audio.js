@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { Bgm } from './bgm.js';
 
 const S = CONFIG.spray;
 const MUTE_KEY = 'insect-spray-muted';
@@ -9,6 +10,7 @@ export class SprayAudio {
     this.ctx = null;
     this.master = null;
     this.voices = [];
+    this.bgm = null;
     this.muted = this._loadMuted();
   }
 
@@ -47,6 +49,7 @@ export class SprayAudio {
     this.master = ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 1;
     this.master.connect(ctx.destination);
+    this.bgm = new Bgm(ctx, this.master);
 
     // 2 秒ぶんのホワイトノイズを繰り返す
     const len = ctx.sampleRate * 2;
@@ -108,6 +111,11 @@ export class SprayAudio {
       osc.start(now);
       osc.stop(now + B.chimeTime + 0.2);
     }
+  }
+
+  // BGM：mode は 'normal' | 'boost' | null（止める）。毎フレーム呼ぶ
+  updateBgm(mode) {
+    if (this.bgm) this.bgm.update(mode, this.muted);
   }
 
   silence() {
