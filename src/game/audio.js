@@ -33,12 +33,35 @@ export class SprayAudio {
   // 最初のユーザー操作（スタート）で呼ぶ。AudioContext の開始・再開
   unlock(voiceCount) {
     try {
-      if (!this.ctx) this._create(voiceCount);
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (!this.ctx) {
+        this._create(voiceCount);
+        this._watchResume();
+      }
+      this.resume();
     } catch (e) {
       console.warn('音を開始できませんでした', e);
       this.ctx = null;
     }
+  }
+
+  // 止まっている AudioContext を再開する（iOS は他アプリや着信のあと 'interrupted' になる）
+  resume() {
+    if (!this.ctx || this.ctx.state === 'running') return;
+    this.ctx.resume().catch(() => {});
+    // iOS Safari は操作中に実際に音を鳴らさないと出力が始まらないことがあるので、無音を 1 回鳴らす
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+    src.connect(this.ctx.destination);
+    src.start(0);
+  }
+
+  // タブ・アプリの切り替えから戻ったときや画面タッチのたびに、止まっていれば再開する
+  _watchResume() {
+    const retry = () => this.resume();
+    for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, retry, true);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) retry();
+    });
   }
 
   _create(voiceCount) {

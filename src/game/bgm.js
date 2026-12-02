@@ -105,7 +105,8 @@ export class Bgm {
       this._tone(time, mtof(note), stepTime * 0.9, t.arpWave, t.arpVol, t.arpCutoff, dest);
     }
     const b = t.bass[s];
-    if (b !== null) this._tone(time, mtof(chord[0] + b), stepTime * 0.95, 'triangle', t.bassVol, 900, dest);
+    // ベースは倍音の多い sawtooth にする（スマホのスピーカーは低音がほぼ出ないので、倍音で聞こえるように）
+    if (b !== null) this._tone(time, mtof(chord[0] + b), stepTime * 0.95, 'sawtooth', t.bassVol, 700, dest);
     if (t.kick.includes(s)) this._kick(time, dest);
     if (t.snare.includes(s)) this._noise(time, 0.12, 'bandpass', 1800, 0.35, dest);
     if (t.hat.includes(s)) this._noise(time, 0.03, 'highpass', 7000, 0.15, dest);
