@@ -4,6 +4,8 @@
 
 > 開発中です。
 
+公開 URL: https://nigero.kocha.fun
+
 ## ゲーム内容
 
 - 舞台は縦にどこまでも続く部屋
@@ -43,6 +45,15 @@ npm run build    # dist/ に本番用ファイルを出力
 npm run preview  # build 結果の確認
 ```
 
+### 公開（デプロイ）
+
+Cloudflare Workers の静的配信で公開している（設定は [wrangler.jsonc](wrangler.jsonc)。独自ドメイン `nigero.kocha.fun` に割り当て）。初回は `npx wrangler login` でログインしておく。
+
+```
+npm run build
+npx wrangler deploy
+```
+
 ゲームの調整値（速度・距離・時間・カメラ・スケールなど）は [src/game/config.js](src/game/config.js) にまとめています。主な項目：
 
 | 項目 | 場所（config.js） |
@@ -66,6 +77,7 @@ npm run preview  # build 結果の確認
 
 | パス | 内容 |
 |---|---|
+| wrangler.jsonc | Cloudflare Workers への公開設定（配信するフォルダ・独自ドメイン） |
 | index.html | 画面（HUD・タイトル・ゲームオーバー・スティック）の HTML と CSS |
 | src/main.js | エントリーポイント |
 | src/game/config.js | 調整用の定数すべて |
