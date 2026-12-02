@@ -42,7 +42,6 @@ export class Game {
     this._setupLights();
     this.hud.setBest(this.best);
     this.ranking = new Ranking();
-    this.rankMine = null; // 直前に登録した記録 { name, distance }（ランキングでハイライト）
     this.rankSubmitted = false;
     this.rankSeq = 0; // 古い取得結果で表示を上書きしないための連番
     this.hud.rankForm.addEventListener('submit', (e) => {
@@ -98,10 +97,10 @@ export class Game {
   async _refreshRanking() {
     const seq = ++this.rankSeq;
     const local = !this.ranking.isOnline;
-    this.hud.renderRanking('loading', [], this.rankMine, local);
+    this.hud.renderRanking('loading', [], local);
     const res = await this.ranking.fetchTop();
     if (seq !== this.rankSeq) return;
-    this.hud.renderRanking(res.ok ? 'ok' : 'error', res.ok ? res.entries : [], this.rankMine, local);
+    this.hud.renderRanking(res.ok ? 'ok' : 'error', res.ok ? res.entries : [], local);
   }
 
   async _submitRank() {
@@ -122,9 +121,8 @@ export class Game {
       return;
     }
     this._saveName(name);
-    this.rankMine = { name, distance: res.distance };
     this.hud.showRankForm(false);
-    this.hud.setRankStatus('登録しました');
+    this.hud.setRankStatus(res.rank ? `登録しました！ あなたは ${res.rank} 位になりました！` : '登録しました');
     this._refreshRanking();
   }
 

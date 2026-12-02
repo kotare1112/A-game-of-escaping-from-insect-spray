@@ -44,7 +44,8 @@ export class Ranking {
     }
   }
 
-  // 戻り値: { ok: boolean, distance }。距離は小数 1 桁に丸めて保存する
+  // 戻り値: { ok: boolean, distance, rank }。距離は小数 1 桁に丸めて保存する
+  // rank は登録した記録の順位（自分より遠い記録の数 + 1。同じ距離は同順位）。取得できなければ null
   async submit(name, distance) {
     const R = CONFIG.ranking;
     const n = clean(name).slice(0, R.nameMaxLength);
@@ -53,10 +54,17 @@ export class Ranking {
     try {
       if (this.isOnline) await this._remoteAdd(n, d);
       else this._localAdd(n, d);
-      return { ok: true, distance: d };
     } catch {
       return { ok: false };
     }
+    let rank = null;
+    try {
+      const above = this.isOnline ? await this._remoteCountAbove(d) : this._localCountAbove(d);
+      rank = above + 1;
+    } catch {
+      /* 順位が取れなくても登録は成功 */
+    }
+    return { ok: true, distance: d, rank };
   }
 
   // ---- Supabase（PostgREST）----
@@ -94,6 +102,17 @@ export class Ranking {
     });
   }
 
+  // distance より遠い記録の数。件数だけを Content-Range ヘッダーで受け取る
+  async _remoteCountAbove(distance) {
+    const res = await this._fetch(`scores?select=id&distance=gt.${distance}`, {
+      method: 'HEAD',
+      headers: this._headers({ Prefer: 'count=exact' }),
+    });
+    const total = Number((res.headers.get('Content-Range') || '').split('/')[1]);
+    if (!Number.isFinite(total)) throw new Error('bad count');
+    return total;
+  }
+
   // ---- この端末だけ（localStorage）----
   _localList() {
     try {
@@ -102,6 +121,10 @@ export class Ranking {
     } catch {
       return [];
     }
+  }
+
+  _localCountAbove(distance) {
+    return this._localList().filter((r) => Number(r.distance) > distance).length;
   }
 
   // 記録は消さずにすべて残す

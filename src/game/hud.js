@@ -121,10 +121,9 @@ export class Hud {
     this.showOverlay('gameover');
   }
 
-  // ランキング表示。state: 'loading' | 'error' | 'ok'、entries: [{name, distance}]、mine: ハイライトする名前
+  // ランキング表示。state: 'loading' | 'error' | 'ok'、entries: [{name, distance}]
   // 名前は textContent で入れる（HTML として解釈させない）
-  // mine: 直前に登録した記録 { name, distance }。同じ名前・距離の行が複数あっても最初の 1 行だけ光らせる
-  renderRanking(state, entries = [], mine = null, isLocal = false) {
+  renderRanking(state, entries = [], isLocal = false) {
     for (const box of [this.rankTitle, this.rankGameover]) {
       box.replaceChildren();
       const h = document.createElement('h3');
@@ -147,10 +146,8 @@ export class Hud {
         continue;
       }
       const ol = document.createElement('ol');
-      const meIndex = mine ? entries.findIndex((e) => e.name === mine.name && Math.abs(e.distance - mine.distance) < 0.05) : -1;
       entries.forEach((e, i) => {
         const li = document.createElement('li');
-        if (i === meIndex) li.className = 'me';
         const pos = document.createElement('span');
         pos.className = 'r-pos';
         pos.textContent = `${i + 1}`;
