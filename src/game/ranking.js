@@ -6,17 +6,16 @@ import { CONFIG } from './config.js';
 
 const clean = (name) => String(name).trim();
 
-// 同じ名前ごとに最高記録だけ残し、距離の降順で上位 size 件にする
+// 距離の降順で上位 size 件にする（同じ名前の記録もまとめず、1 回の登録を 1 行として並べる）
 export function topRecords(records, size = CONFIG.ranking.size) {
-  const best = new Map();
+  const list = [];
   for (const r of records) {
     const name = clean(r.name);
     const distance = Number(r.distance);
     if (!name || !Number.isFinite(distance)) continue;
-    const cur = best.get(name);
-    if (!cur || distance > cur.distance) best.set(name, { name, distance });
+    list.push({ name, distance });
   }
-  return [...best.values()].sort((a, b) => b.distance - a.distance).slice(0, size);
+  return list.sort((a, b) => b.distance - a.distance).slice(0, size);
 }
 
 export class Ranking {
@@ -45,7 +44,7 @@ export class Ranking {
     }
   }
 
-  // 戻り値: { ok: boolean }。距離は小数 1 桁に丸めて保存する
+  // 戻り値: { ok: boolean, distance }。距離は小数 1 桁に丸めて保存する
   async submit(name, distance) {
     const R = CONFIG.ranking;
     const n = clean(name).slice(0, R.nameMaxLength);
@@ -54,7 +53,7 @@ export class Ranking {
     try {
       if (this.isOnline) await this._remoteAdd(n, d);
       else this._localAdd(n, d);
-      return { ok: true };
+      return { ok: true, distance: d };
     } catch {
       return { ok: false };
     }
@@ -80,7 +79,7 @@ export class Ranking {
   }
 
   async _remoteList() {
-    const q = `scores?select=name,distance,created_at&order=distance.desc&limit=${CONFIG.ranking.fetchLimit}`;
+    const q = `scores?select=name,distance,created_at&order=distance.desc&limit=${CONFIG.ranking.size}`;
     const res = await this._fetch(q, { method: 'GET', headers: this._headers() });
     const rows = await res.json();
     if (!Array.isArray(rows)) throw new Error('bad response');
@@ -105,10 +104,10 @@ export class Ranking {
     }
   }
 
+  // 記録は消さずにすべて残す
   _localAdd(name, distance) {
     const rows = this._localList();
     rows.push({ name, distance, created_at: new Date().toISOString() });
-    rows.sort((a, b) => b.distance - a.distance);
-    localStorage.setItem(CONFIG.ranking.localKey, JSON.stringify(rows.slice(0, CONFIG.ranking.localKeep)));
+    localStorage.setItem(CONFIG.ranking.localKey, JSON.stringify(rows));
   }
 }

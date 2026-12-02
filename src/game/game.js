@@ -42,7 +42,7 @@ export class Game {
     this._setupLights();
     this.hud.setBest(this.best);
     this.ranking = new Ranking();
-    this.rankMine = ''; // 直前に登録した名前（ランキングでハイライト）
+    this.rankMine = null; // 直前に登録した記録 { name, distance }（ランキングでハイライト）
     this.rankSubmitted = false;
     this.rankSeq = 0; // 古い取得結果で表示を上書きしないための連番
     this.hud.rankForm.addEventListener('submit', (e) => {
@@ -122,7 +122,7 @@ export class Game {
       return;
     }
     this._saveName(name);
-    this.rankMine = name;
+    this.rankMine = { name, distance: res.distance };
     this.hud.showRankForm(false);
     this.hud.setRankStatus('登録しました');
     this._refreshRanking();
