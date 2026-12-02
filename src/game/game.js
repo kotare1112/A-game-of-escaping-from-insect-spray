@@ -114,7 +114,7 @@ export class Game {
     this.rankSubmitted = true; // 二重送信を防ぐ
     this.hud.setRankBusy(true);
     this.hud.setRankStatus('登録中…');
-    const res = await this.ranking.submit(name, this.best);
+    const res = await this.ranking.submit(name, this.distance);
     if (!res.ok) {
       this.rankSubmitted = false;
       this.hud.setRankBusy(false);
@@ -271,10 +271,10 @@ export class Game {
     this.hud.setBest(this.best);
     this.hud.showGameOver(this.distance, this.best, isNew);
     this.state = 'gameover';
-    // 登録できるのは、その端末での自己ベストを更新したときだけ
+    // 今回の記録は、自己ベストかどうかに関係なく登録できる
     this.rankSubmitted = false;
     this.hud.setRankStatus('');
-    this.hud.showRankForm(isNew, this._loadName());
+    this.hud.showRankForm(true, this._loadName());
     this._refreshRanking();
   }
 

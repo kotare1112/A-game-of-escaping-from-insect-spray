@@ -358,7 +358,7 @@ export const CONFIG = {
 
   // ---- ランキング ----
   ranking: {
-    size: 10, // 画面に出す件数
+    size: 100, // 画面に出す件数
     nameMaxLength: 12, // 名前の最大文字数
     timeoutMs: 8000, // 通信のタイムアウト (ms)
     localKey: 'insect-spray-ranking', // 「この端末だけ」モードの記録の保存先
